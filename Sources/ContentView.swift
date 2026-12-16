@@ -53,46 +53,68 @@ struct ContentView: View {
     }
 
     private var hero: some View {
-        HStack(spacing: 20) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .fill(LinearGradient(colors: [Color.red.opacity(0.9), Color.orange.opacity(0.75)], startPoint: .topLeading, endPoint: .bottomTrailing))
-                    .frame(width: 84, height: 84)
-                    .shadow(color: .red.opacity(0.35), radius: 18, y: 8)
-                Image(systemName: "gamecontroller.fill")
-                    .font(.system(size: 34, weight: .bold))
-                    .foregroundStyle(.white)
+        VStack(alignment: .leading, spacing: 16) {
+            if let banner = loadBanner() {
+                Image(nsImage: banner)
+                    .resizable()
+                    .interpolation(.high)
+                    .aspectRatio(contentMode: .fill)
+                    .frame(height: 170)
+                    .clipped()
+                    .overlay(alignment: .bottomLeading) {
+                        LinearGradient(colors: [.black.opacity(0.05), .black.opacity(0.55)], startPoint: .top, endPoint: .bottom)
+                    }
+                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Color.white.opacity(0.10), lineWidth: 1))
             }
-            VStack(alignment: .leading, spacing: 6) {
-                Text("DOOM iOS Installer")
-                    .font(.system(size: 34, weight: .black, design: .rounded))
-                    .foregroundStyle(.white)
-                Text("USB install. Parallel downloads. FPS controls. Mod support. Fast setup.")
-                    .font(.system(size: 14, weight: .medium))
-                    .foregroundStyle(.white.opacity(0.72))
-                HStack(spacing: 10) {
-                    pill(icon: "cable.connector", text: "USB device install")
-                    pill(icon: "arrow.down.circle.fill", text: "Multi-part download")
-                    pill(icon: "slider.horizontal.3", text: "FPS + mods")
-                }.padding(.top, 4)
-            }
-            Spacer()
-            VStack(alignment: .trailing, spacing: 10) {
-                statusBadge
-                Button {
-                    vm.refreshDevices()
-                } label: {
-                    Label("Refresh Device", systemImage: "arrow.clockwise")
-                        .font(.system(size: 13, weight: .semibold))
+            HStack(spacing: 20) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 18, style: .continuous)
+                        .fill(Color(red: 0.46, green: 0.14, blue: 0.12))
+                        .frame(width: 68, height: 68)
+                    Image(systemName: "arrow.down.to.line")
+                        .font(.system(size: 28, weight: .bold))
+                        .foregroundStyle(Color(red: 0.96, green: 0.86, blue: 0.72))
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(.red)
-                .disabled(vm.isBusy)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Doom iOS Installer")
+                        .font(.system(size: 30, weight: .black, design: .rounded))
+                        .foregroundStyle(.white)
+                    Text("Plug in your iPhone/iPad over USB, pick a build, set FPS/mods, and install fast.")
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundStyle(.white.opacity(0.72))
+                    HStack(spacing: 10) {
+                        pill(icon: "cable.connector", text: "USB required")
+                        pill(icon: "arrow.down.circle.fill", text: "Parallel chunk download")
+                        pill(icon: "speedometer", text: "FPS + mod setup")
+                    }.padding(.top, 4)
+                }
+                Spacer()
+                VStack(alignment: .trailing, spacing: 10) {
+                    statusBadge
+                    Button {
+                        vm.refreshDevices()
+                    } label: {
+                        Label("Refresh Device", systemImage: "arrow.clockwise")
+                            .font(.system(size: 13, weight: .semibold))
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(.red)
+                    .disabled(vm.isBusy)
+                }
             }
         }
         .padding(22)
         .background(cardBg)
         .overlay(cardStroke)
+    }
+
+    private func loadBanner() -> NSImage? {
+        if let url = Bundle.main.url(forResource: "banner", withExtension: "png"), let img = NSImage(contentsOf: url) {
+            return img
+        }
+        let dev = URL(fileURLWithPath: FileManager.default.currentDirectoryPath).appendingPathComponent("Assets/banner.png")
+        return NSImage(contentsOf: dev)
     }
 
     private var statusBadge: some View {
